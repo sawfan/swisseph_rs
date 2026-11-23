@@ -770,6 +770,67 @@ pub fn revjul(jd: f64, gregflag: i32) -> (i32, i32, i32, f64) {
 //    ) -> ::std::os::raw::c_int;
 //}
 //
+/// When body `ipl` next rises, sets or crosses the meridian after
+/// `tjd_ut` at `geopos` (east longitude, latitude, metres): `rsmi` is one of
+/// `SE_CALC_RISE`, `SE_CALC_SET`, `SE_CALC_MTRANSIT`, `SE_CALC_ITRANSIT`,
+/// with `SE_BIT_*` flags (disc centre, no refraction, twilight). `epheflag`
+/// chooses the ephemeris (`SEFLG_SWIEPH`, `SEFLG_MOSEPH`). Pressure and
+/// temperature of 0 use the defaults. `Ok(None)` when it does not happen
+/// (the body stays above or below the horizon, near the poles).
+pub fn rise_trans(
+    tjd_ut: f64,
+    ipl: i32,
+    epheflag: i32,
+    rsmi: i32,
+    geopos: [f64; 3],
+) -> Result<Option<f64>, String> {
+    unsafe {
+        let mut geopos = geopos;
+        let mut tret: [f64; 10] = [0.0; 10];
+        let (_, mut serr) = new_ret_serr();
+        let code = raw::swe_rise_trans(
+            tjd_ut,
+            ipl,
+            std::ptr::null_mut(),
+            epheflag,
+            rsmi,
+            geopos.as_mut_ptr(),
+            0.0,
+            0.0,
+            tret.as_mut_ptr(),
+            serr.as_mut_ptr(),
+        );
+        match code {
+            0 => Ok(Some(tret[0])),
+            -2 => Ok(None),
+            _ => Err(string_from_i8_array(serr)),
+        }
+    }
+}
+
+/// A body's azimuth and altitude at `tjd_ut` from `geopos` (east
+/// longitude, latitude, metres), from its ecliptic (`SE_ECL2HOR`: longitude,
+/// latitude, distance) or equatorial (`SE_EQU2HOR`) position `xin`:
+/// `[azimuth, true altitude, apparent altitude]` in degrees (azimuth from
+/// the south, westward).
+pub fn azalt(tjd_ut: f64, calc_flag: i32, geopos: [f64; 3], xin: [f64; 3]) -> [f64; 3] {
+    unsafe {
+        let mut geopos = geopos;
+        let mut xin = xin;
+        let mut xaz: [f64; 3] = [0.0; 3];
+        raw::swe_azalt(
+            tjd_ut,
+            calc_flag,
+            geopos.as_mut_ptr(),
+            0.0,
+            0.0,
+            xin.as_mut_ptr(),
+            xaz.as_mut_ptr(),
+        );
+        xaz
+    }
+}
+
 pub fn houses(tjd_ut: f64, geolat: f64, geolon: f64, hsys: i32) -> ([f64; 13], [f64; 10]) {
     unsafe {
         let mut cusps: [f64; 13] = [0.0; 13];
