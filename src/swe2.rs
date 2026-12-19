@@ -44,6 +44,19 @@ pub fn houses_ex2(
     (cusp, ascmc)
 }
 
+/// [`houses_ex2`] with Swiss Ephemeris' return code (ERR when it computed
+/// Porphyry instead of the system asked for, inside the polar circles).
+pub fn houses_ex2_status(
+    tjd_ut: f64,
+    iflag: i32,
+    geolat: f64,
+    geolon: f64,
+    hsys: HouseSystemKind,
+) -> (i32, Cusp, AscMc) {
+    let (code, c, a) = swe::houses_ex_status(tjd_ut, iflag, geolat, geolon, hsys as i32);
+    (code, Cusp::from_array(c), AscMc::from_array(a))
+}
+
 pub fn houses2(tjd_ut: f64, geolat: f64, geolon: f64, hsys: HouseSystemKind) -> (Cusp, AscMc) {
     // TODO: cusps needs to be optionally 37 when hsys is G
     let (c, a) = swe::houses(tjd_ut, geolat, geolon, hsys as i32);
@@ -112,6 +125,22 @@ pub fn calc_ut2_ecliptic(tjd: f64, body: Body, flag: Seflg) -> Result<EclipticPo
             panic!("Expected ecliptic position!")
         }
     };
+}
+
+/// Ecliptic position at a Julian day in TT (`swe_calc`, no ΔT applied).
+pub fn calc2_ecliptic(tjd_tt: f64, body: Body, flag: Seflg) -> Result<EclipticPosition, String> {
+    match calc2(tjd_tt, body, flag)? {
+        _EclipticPosition(p) => Ok(p),
+        _ => Err("expected an ecliptic position".to_string()),
+    }
+}
+
+/// Equatorial position at a Julian day in TT (`swe_calc`, no ΔT applied).
+pub fn calc2_equatorial(tjd_tt: f64, body: Body, flag: Seflg) -> Result<EquatorialPosition, String> {
+    match calc2(tjd_tt, body, Seflg::EQUATORIAL | flag)? {
+        _EquatorialPosition(p) => Ok(p),
+        _ => Err("expected an equatorial position".to_string()),
+    }
 }
 
 pub fn calc_ut2_equatorial(

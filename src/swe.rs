@@ -925,6 +925,32 @@ pub fn houses_ex(
     }
 }
 
+/// `swe_houses_ex` with its return code: 0, or ERR (-1) when the system
+/// asked for cannot be computed at this latitude and Porphyry was computed
+/// instead (Placidus, Koch and Gauquelin inside the polar circles).
+pub fn houses_ex_status(
+    tjd_ut: f64,
+    iflag: i32,
+    geolat: f64,
+    geolon: f64,
+    hsys: i32,
+) -> (i32, [f64; 13], [f64; 10]) {
+    let mut cusps: [f64; 13] = [0.0; 13];
+    let mut ascmc: [f64; 10] = [0.0; 10];
+    let code = unsafe {
+        raw::swe_houses_ex(
+            tjd_ut,
+            iflag,
+            geolat,
+            geolon,
+            hsys,
+            cusps.as_mut_ptr(),
+            ascmc.as_mut_ptr(),
+        )
+    };
+    (code, cusps, ascmc)
+}
+
 pub fn house_pos(
     armc: f64,
     geolat: f64,
