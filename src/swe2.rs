@@ -136,7 +136,11 @@ pub fn calc2_ecliptic(tjd_tt: f64, body: Body, flag: Seflg) -> Result<EclipticPo
 }
 
 /// Equatorial position at a Julian day in TT (`swe_calc`, no ΔT applied).
-pub fn calc2_equatorial(tjd_tt: f64, body: Body, flag: Seflg) -> Result<EquatorialPosition, String> {
+pub fn calc2_equatorial(
+    tjd_tt: f64,
+    body: Body,
+    flag: Seflg,
+) -> Result<EquatorialPosition, String> {
     match calc2(tjd_tt, body, Seflg::EQUATORIAL | flag)? {
         _EquatorialPosition(p) => Ok(p),
         _ => Err("expected an equatorial position".to_string()),
